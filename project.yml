@@ -1,0 +1,99 @@
+name: PrayerTimes
+
+options:
+  bundleIdPrefix: com.hammad
+  deploymentTarget:
+    iOS: "16.2"
+  xcodeVersion: "16.4"
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.2"
+    ENABLE_PREVIEWS: YES
+
+targets:
+
+  # ── Main App ──────────────────────────────────────────────────────────────
+  PrayerTimes:
+    type: application
+    platform: iOS
+    sources:
+      - path: PrayerTimes
+      - path: PrayerTimesShared
+        group: Shared
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hammad.PrayerTimes
+        DEVELOPMENT_TEAM: ""          # ← Fill in your 10-char Team ID in Xcode
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_FILE: PrayerTimes/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PrayerTimes/PrayerTimes.entitlements
+
+    info:
+      path: PrayerTimes/Info.plist
+      properties:
+        CFBundleName: Prayer Times
+        CFBundleDisplayName: Prayer Times
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSLocationWhenInUseUsageDescription: >
+          Prayer Times uses your location to calculate accurate prayer times
+          based on where you are.
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        UILaunchStoryboardName: LaunchScreen
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+
+    dependencies:
+      - target: PrayerTimesWidget
+        embed: true
+
+    preBuildScripts:
+      - name: "SwiftLint (optional)"
+        script: |
+          if which swiftlint > /dev/null; then swiftlint; fi
+        showEnvVars: false
+
+  # ── Widget Extension ───────────────────────────────────────────────────────
+  PrayerTimesWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PrayerTimesWidget
+      - path: PrayerTimesShared
+        group: Shared
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hammad.PrayerTimes.PrayerTimesWidget
+        DEVELOPMENT_TEAM: ""          # ← Fill in your 10-char Team ID in Xcode
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_FILE: PrayerTimesWidget/Info.plist
+        SKIP_INSTALL: YES
+
+    info:
+      path: PrayerTimesWidget/Info.plist
+      properties:
+        CFBundleName: PrayerTimesWidget
+        CFBundleDisplayName: PrayerTimesWidget
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+schemes:
+  PrayerTimes:
+    build:
+      targets:
+        PrayerTimes: all
+        PrayerTimesWidget: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    archive:
+      config: Release
